@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volkswagen KI-Flottenkonfigurator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <header class="app-header">
+      <div class="brand">
+        <img src="assets/vw-logo.png" alt="Volkswagen Logo" class="vw-logo" />
+        <div>
+          <p class="brand-title">Volkswagen</p>
+          <h1>KI-Flottenkonfigurator</h1>
+        </div>
+      </div>
+
+      <button class="secondary-btn" onclick="resetConfiguration()">
+        Neue Konfiguration
+      </button>
+    </header>
+
+    <main class="wizard-shell">
+
+      <aside class="wizard-sidebar">
+        <div class="wizard-step active" data-step="1">
+          <span>1</span>
+          <div>
+            <strong>Eingaben</strong>
+            <small>Flottenbedarf erfassen</small>
+          </div>
+        </div>
+
+        <div class="wizard-step" data-step="2">
+          <span>2</span>
+          <div>
+            <strong>Zusammenfassung</strong>
+            <small>Eingaben prüfen</small>
+          </div>
+        </div>
+
+        <div class="wizard-step" data-step="3">
+          <span>3</span>
+          <div>
+            <strong>Ergebnis</strong>
+            <small>Empfehlung & Händler</small>
+          </div>
+        </div>
+      </aside>
+
+      <section class="wizard-content">
+
+        <!-- Schritt 1: Eingaben -->
+        <section class="wizard-screen active" id="wizard-1">
+          <div class="screen-header">
+            <p class="eyebrow">Schritt 1</p>
+            <h2>Flottenbedarf erfassen</h2>
+            <p>
+              Erfasse die Anforderungen des Flottenkunden. Diese Eingaben bilden die Grundlage
+              für die KI-basierte Fahrzeugempfehlung und eine unverbindliche Händleranfrage.
+            </p>
+          </div>
+
+          <div class="form-grid">
+
+            <label>
+              Fahrzeuganzahl
+              <input id="fleetSize" type="number" value="12" min="1" />
+            </label>
+
+            <label>
+              Streckenprofil
+              <select id="usage">
+                <option value="mixed">Gemischte Nutzung</option>
+                <option value="cargo">Transport & Ladevolumen</option>
+                <option value="sales">Außendienst & Langstrecke</option>
+                <option value="people">Personentransport</option>
+              </select>
+            </label>
+
+            <label>
+              Nutzungsdauer
+              <select id="duration">
+                <option value="24">24 Monate</option>
+                <option value="36" selected>36 Monate</option>
+                <option value="48">48 Monate</option>
+                <option value="60">60 Monate</option>
+              </select>
+            </label>
+
+            <label>
+              Budget pro Fahrzeug / Monat
+              <input id="budget" type="number" value="650" min="0" />
+            </label>
+
+            <label>
+              CO₂-Limit
+              <select id="co2Limit">
+                <option value="strict">Streng: möglichst emissionsarm</option>
+                <option value="balanced" selected>Ausgewogen</option>
+                <option value="flexible">Flexibel</option>
+              </select>
+            </label>
+
+            <label>
+              Jahreskilometer
+              <input id="annualKm" type="number" value="25000" min="0" />
+            </label>
+
+            <label>
+              Ladeinfrastruktur
+              <select id="charging">
+                <option value="yes">Ja, am Standort</option>
+                <option value="partial" selected>Teilweise vorhanden</option>
+                <option value="no">Nein</option>
+              </select>
+            </label>
+
+            <label>
+              Entscheidungspriorität
+              <select id="priority">
+                <option value="cost">Kostenoptimierung</option>
+                <option value="co2">CO₂-Reduktion</option>
+                <option value="comfort">Komfort & Akzeptanz</option>
+                <option value="payload">Ladevolumen</option>
+              </select>
+            </label>
+
+          </div>
+
+          <div class="special-request-box">
+            <div class="special-request-header">
+              <div>
+                <p class="eyebrow">Individualisierung</p>
+                <h3>Sonderwünsche für die Flotte</h3>
+              </div>
+
+              <label class="toggle-row">
+                <input id="specialRequestsEnabled" type="checkbox" onchange="toggleSpecialRequests()" />
+                <span>Sonderwünsche vorhanden</span>
+              </label>
+            </div>
+
+            <div class="special-request-fields" id="specialRequestFields">
+              <label>
+                Art der Sonderwünsche
+                <select id="specialRequestType">
+                  <option value="none">Keine Angabe</option>
+                  <option value="branding">Firmenbranding / Logo-Folierung</option>
+                  <option value="equipment">Spezielle Fahrzeugeinrichtung</option>
+                  <option value="paint">Individuelle Lackierung</option>
+                  <option value="mixed">Mehrere Sonderwünsche</option>
+                </select>
+              </label>
+
+              <label>
+                Beschreibung
+                <textarea
+                  id="specialRequestText"
+                  rows="4"
+                  placeholder="Beispiel: Hilti-Schriftzug auf den Fahrzeugen, rote Akzentfolierung, Regalsystem im Laderaum..."
+                ></textarea>
+              </label>
+            </div>
+          </div>
+
+          <div class="wizard-actions">
+            <button class="primary-btn" onclick="showSummary()">
+              Weiter zur Zusammenfassung
+            </button>
+          </div>
+        </section>
+
+        <!-- Schritt 2: Zusammenfassung -->
+        <section class="wizard-screen" id="wizard-2">
+          <div class="screen-header">
+            <p class="eyebrow">Schritt 2</p>
+            <h2>Eingaben prüfen</h2>
+            <p>
+              Prüfe die Kundeneingaben. Falls etwas nicht passt, kannst du die Eingaben
+              vor der Empfehlungserstellung bearbeiten.
+            </p>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-card">
+              <span>Fahrzeuganzahl</span>
+              <strong id="summaryFleetSize">–</strong>
+            </div>
+
+            <div class="summary-card">
+              <span>Streckenprofil</span>
+              <strong id="summaryUsage">–</strong>
+            </div>
+
+            <div class="summary-card">
+              <span>Nutzungsdauer</span>
+              <strong id="summaryDuration">–</strong>
+            </div>
+
+            <div class="summary-card">
+              <span>Budget</span>
+              <strong id="summaryBudget">–</strong>
+            </div>
+
+            <div class="summary-card">
+              <span>CO₂-Limit</span>
+              <strong id="summaryCo2Limit">–</strong>
+            </div>
+
+            <div class="summary-card">
+              <span>Jahreskilometer</span>
+              <strong id="summaryAnnualKm">–</strong>
+            </div>
+
+            <div class="summary-card">
+              <span>Ladeinfrastruktur</span>
+              <strong id="summaryCharging">–</strong>
+            </div>
+
+            <div class="summary-card">
+              <span>Priorität</span>
+              <strong id="summaryPriority">–</strong>
+            </div>
+
+            <div class="summary-card wide">
+              <span>Sonderwünsche</span>
+              <strong id="summarySpecialRequests">–</strong>
+            </div>
+          </div>
+
+          <div class="summary-note">
+            <h3>KI-Verarbeitung</h3>
+            <p>
+              Die KI vergleicht die Eingaben mit den hinterlegten Volkswagen-Fahrzeugdaten
+              und gewichtet die Empfehlung nach Nutzung, Kosten, CO₂-Ziel, Ladefähigkeit,
+              Komfort-/Nutzwertanforderungen und Sonderwünschen.
+            </p>
+          </div>
+
+          <div class="wizard-actions split">
+            <button class="secondary-btn" onclick="goToWizardStep(1)">
+              Eingaben bearbeiten
+            </button>
+
+            <button class="primary-btn" onclick="generateRecommendation()">
+              Empfehlung generieren
+            </button>
+          </div>
+        </section>
+
+        <!-- Schritt 3: Ergebnis -->
+        <section class="wizard-screen" id="wizard-3">
+          <div class="results-hero">
+            <div>
+              <p class="eyebrow">Schritt 3</p>
+              <h2>Empfohlene Volkswagen-Flottenlösung</h2>
+              <p id="analysisText">
+                Die KI analysiert Nutzungsprofil, Budget, Laufzeit, CO₂-Ziel, Ladefähigkeit
+                und Sonderwünsche. Generiere eine Empfehlung, um den Fahrzeugmix anzuzeigen.
+              </p>
+            </div>
+
+            <div class="overall-card">
+              <span>Gesamt-Match</span>
+              <strong id="overallMatch">–</strong>
+            </div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-card">
+              <span>Kostenprofil</span>
+              <strong id="costScore">–</strong>
+            </div>
+
+            <div class="metric-card">
+              <span>Nutzungsprofil</span>
+              <strong id="usageScore">–</strong>
+            </div>
+
+            <div class="metric-card">
+              <span>Nachhaltigkeit</span>
+              <strong id="co2Score">–</strong>
+            </div>
+
+            <div class="metric-card">
+              <span>Ladefähigkeit</span>
+              <strong id="chargeScore">–</strong>
+            </div>
+          </div>
+
+          <div class="fleet-mix-card">
+            <span>Empfohlener Fahrzeugmix</span>
+            <strong id="fleetMix">Noch keine Empfehlung generiert</strong>
+          </div>
+
+          <div class="vehicle-grid" id="vehicleGrid"></div>
+
+          <section class="dealer-section">
+            <div class="dealer-header">
+              <div>
+                <p class="eyebrow">Nächster Schritt</p>
+                <h2>Unverbindlich an Händler senden</h2>
+                <p>
+                  Die Empfehlung kann unverbindlich an einen Volkswagen-Partner in der Nähe
+                  gesendet werden. Der Händler meldet sich anschließend für eine finale,
+                  verbindliche Beratung.
+                </p>
+              </div>
+            </div>
+
+            <div class="dealer-layout">
+              <div class="dealer-list">
+                <label class="dealer-option selected">
+                  <input type="radio" name="dealer" value="vw-braunschweig" checked />
+                  <div>
+                    <strong>Volkswagen Zentrum Braunschweig</strong>
+                    <span>Braunschweig · ca. 4 km entfernt</span>
+                  </div>
+                </label>
+
+                <label class="dealer-option">
+                  <input type="radio" name="dealer" value="vw-wolfsburg" />
+                  <div>
+                    <strong>Volkswagen Partner Wolfsburg</strong>
+                    <span>Wolfsburg · ca. 32 km entfernt</span>
+                  </div>
+                </label>
+
+                <label class="dealer-option">
+                  <input type="radio" name="dealer" value="vw-hannover" />
+                  <div>
+                    <strong>Volkswagen Nutzfahrzeuge Hannover</strong>
+                    <span>Hannover · ca. 70 km entfernt</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="dealer-map">
+                <div class="map-pin main-pin">VW</div>
+                <div class="map-pin pin-2">VW</div>
+                <div class="map-pin pin-3">VW</div>
+                <div class="map-road road-1"></div>
+                <div class="map-road road-2"></div>
+                <div class="map-label">Kartenauswahl Händler in der Nähe</div>
+              </div>
+            </div>
+
+            <div class="dealer-actions">
+              <button class="secondary-btn" onclick="openExplanationModal()">
+                Empfehlung transparent erklären
+              </button>
+
+              <button class="primary-btn" onclick="sendDealerRequest()">
+                Unverbindliche Anfrage senden
+              </button>
+            </div>
+
+            <p class="dealer-disclaimer">
+              Hinweis: Diese Anfrage ist unverbindlich. Ein Volkswagen-Partner prüft die Empfehlung
+              und meldet sich für ein finales Beratungsgespräch.
+            </p>
+          </section>
+
+          <div class="wizard-actions split">
+            <button class="secondary-btn" onclick="goToWizardStep(2)">
+              Zurück zur Zusammenfassung
+            </button>
+
+            <button class="secondary-btn" onclick="resetConfiguration()">
+              Neue Konfiguration
+            </button>
+          </div>
+        </section>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Erklärung Modal -->
+  <div class="modal-overlay" id="explanationModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Transparente Erklärung</p>
+          <h2>Warum wurde diese Flotte empfohlen?</h2>
+        </div>
+
+        <button class="modal-close" onclick="closeExplanationModal()">×</button>
+      </div>
+
+      <p id="explanationMainText">
+        Die Empfehlung wird auf Basis der Kundeneingaben und der hinterlegten Fahrzeugdaten berechnet.
+      </p>
+
+      <div class="modal-bars">
+        <div class="bar-row">
+          <span>Kosten</span>
+          <div><i id="barCost" style="width: 0%"></i></div>
+        </div>
+
+        <div class="bar-row">
+          <span>Nutzung</span>
+          <div><i id="barUsage" style="width: 0%"></i></div>
+        </div>
+
+        <div class="bar-row">
+          <span>CO₂</span>
+          <div><i id="barCo2" style="width: 0%"></i></div>
+        </div>
+
+        <div class="bar-row">
+          <span>Laden</span>
+          <div><i id="barCharging" style="width: 0%"></i></div>
+        </div>
+      </div>
+
+      <div class="modal-note">
+        <h3>Transparenz & Ethik</h3>
+        <ul>
+          <li>Die KI unterstützt die Beratung, ersetzt aber keine finale menschliche Entscheidung.</li>
+          <li>Die Empfehlung basiert auf nachvollziehbaren Kriterien statt Black-Box-Logik.</li>
+          <li>Sonderwünsche werden als Zusatzanforderung berücksichtigt und an den Händler weitergegeben.</li>
+          <li>Die finale Verbindlichkeit entsteht erst im Gespräch mit dem Volkswagen-Partner.</li>
+        </ul>
+      </div>
+
+      <button class="primary-btn full-width" onclick="closeExplanationModal()">
+        Verstanden
+      </button>
+    </div>
+  </div>
+
+  <!-- Anfrage gesendet Modal -->
+  <div class="modal-overlay" id="dealerRequestModal">
+    <div class="modal-card compact">
+      <div class="success-icon">✓</div>
+
+      <h2>Anfrage wurde unverbindlich vorbereitet</h2>
+
+      <p id="dealerRequestText">
+        Der ausgewählte Volkswagen-Partner erhält die Empfehlung und meldet sich für ein finales Beratungsgespräch.
+      </p>
+
+      <button class="primary-btn full-width" onclick="closeDealerRequestModal()">
+        Schließen
+      </button>
+    </div>
+  </div>
+
+  <script src="vehicleData.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
