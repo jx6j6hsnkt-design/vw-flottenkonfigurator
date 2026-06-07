@@ -359,6 +359,54 @@ textarea:focus {
   padding: 18px;
 }
 
+.addon-card {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  padding-top: 44px;
+}
+
+.addon-card:hover {
+  border-color: var(--blue-3);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(0, 30, 80, 0.10);
+}
+
+.addon-checkbox {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.addon-card:has(.addon-checkbox:checked) {
+  border: 2px solid var(--blue-3);
+  background: #f2f7ff;
+  box-shadow: 0 12px 24px rgba(0, 71, 171, 0.12);
+}
+
+.addon-card:has(.addon-checkbox:checked)::after {
+  content: "✓ Ausgewählt";
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  padding: 4px 10px;
+  background: #dcf8e9;
+  border: 1px solid #b7ebcc;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--success);
+  line-height: 1;
+}
+
+.addon-card span:first-of-type {
+  margin-top: 2px;
+}
+
 .summary-card.wide {
   grid-column: span 4;
 }
@@ -670,8 +718,9 @@ textarea:focus {
 
 .dealer-layout {
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
+  grid-template-columns: 440px minmax(360px, 1fr);
   gap: 20px;
+  align-items: start;
 }
 
 .dealer-list {
@@ -713,103 +762,192 @@ textarea:focus {
   font-size: 13px;
 }
 
-.dealer-map {
+/* Professional Map */
+
+.dealer-map,
+.professional-map {
   position: relative;
-  min-height: 310px;
-  border-radius: 24px;
+  width: 100%;
+  height: 320px;
+  min-height: 320px;
+  max-height: 320px;
+  border-radius: 26px;
   overflow: hidden;
   border: 1px solid #cfdcf0;
   background:
-    linear-gradient(90deg, rgba(0, 30, 80, 0.05) 1px, transparent 1px),
-    linear-gradient(rgba(0, 30, 80, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 25% 25%, rgba(0, 114, 206, 0.16), transparent 24%),
+    radial-gradient(circle at 78% 70%, rgba(0, 30, 80, 0.12), transparent 22%),
+    linear-gradient(90deg, rgba(0, 30, 80, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(0, 30, 80, 0.06) 1px, transparent 1px),
     linear-gradient(135deg, #edf5ff, #ffffff);
-  background-size: 34px 34px, 34px 34px, auto;
+  background-size: auto, auto, 34px 34px, 34px 34px, auto;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
 }
 
-.map-pin {
+.map-watermark {
   position: absolute;
-  width: 46px;
-  height: 46px;
-  border-radius: 50% 50% 50% 8px;
-  background: var(--blue);
-  color: white;
-  display: grid;
-  place-items: center;
-  transform: rotate(-45deg);
-  font-weight: 900;
-  box-shadow: 0 10px 22px rgba(0, 30, 80, 0.24);
+  right: 22px;
+  top: 22px;
+  width: 86px;
+  height: 86px;
+  opacity: 0.06;
+  pointer-events: none;
 }
 
-.map-pin::after {
+.map-watermark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.map-route {
+  position: absolute;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(0, 71, 171, 0.13);
+  z-index: 1;
+}
+
+.route-1 {
+  width: 300px;
+  left: 16%;
+  top: 42%;
+  transform: rotate(16deg);
+}
+
+.route-2 {
+  width: 280px;
+  right: 10%;
+  top: 52%;
+  transform: rotate(-25deg);
+}
+
+.route-3 {
+  width: 210px;
+  left: 38%;
+  bottom: 28%;
+  transform: rotate(8deg);
+  background: rgba(0, 114, 206, 0.1);
+}
+
+.dealer-marker {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  border: none;
+  border-radius: 50% 50% 50% 14px;
+  background: linear-gradient(135deg, #001e50, #0047ab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: rotate(-45deg);
+  box-shadow:
+    0 14px 28px rgba(0, 30, 80, 0.28),
+    0 0 0 6px rgba(0, 71, 171, 0.10);
+  transition: 0.22s ease;
+  z-index: 3;
+}
+
+.dealer-marker::before {
   content: "";
   position: absolute;
-  inset: 12px;
+  inset: 8px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.18);
+  background: white;
+  box-shadow: inset 0 0 0 1px rgba(0, 30, 80, 0.08);
+  z-index: 1;
 }
 
-.map-pin {
+.dealer-marker:hover {
+  transform: rotate(-45deg) translateY(-4px);
+  box-shadow:
+    0 18px 34px rgba(0, 30, 80, 0.34),
+    0 0 0 7px rgba(0, 71, 171, 0.13);
+}
+
+.dealer-marker img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: none;
+  transform: rotate(45deg);
+  position: relative;
   z-index: 2;
 }
 
-.map-pin.main-pin {
-  left: 45%;
-  top: 42%;
-}
-
-.map-pin.pin-2 {
-  left: 22%;
-  top: 25%;
-  background: var(--blue-2);
-}
-
-.map-pin.pin-3 {
-  right: 18%;
-  bottom: 24%;
-  background: var(--blue-3);
-}
-
-.map-pin {
-  font-size: 12px;
-}
-
-.map-pin > * {
-  transform: rotate(45deg);
-}
-
-.map-road {
+.dealer-marker span {
   position: absolute;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(0, 71, 171, 0.14);
-  transform-origin: center;
-}
-
-.road-1 {
-  width: 260px;
-  left: 18%;
-  top: 48%;
-  transform: rotate(18deg);
-}
-
-.road-2 {
-  width: 230px;
-  right: 12%;
-  top: 54%;
-  transform: rotate(-24deg);
-}
-
-.map-label {
-  position: absolute;
-  left: 18px;
-  bottom: 18px;
-  padding: 10px 14px;
-  border-radius: 999px;
+  left: 50%;
+  bottom: -34px;
+  transform: translateX(-50%) rotate(45deg);
   background: white;
   color: var(--blue);
-  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
   font-weight: 900;
-  box-shadow: 0 8px 18px rgba(0, 30, 80, 0.1);
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(0, 30, 80, 0.12);
+  z-index: 4;
+}
+
+.marker-main {
+  left: 27%;
+  top: 30%;
+  background: linear-gradient(135deg, #0047ab, #0072ce);
+}
+
+.marker-secondary {
+  left: 51%;
+  top: 46%;
+  background: linear-gradient(135deg, #001e50, #003b8e);
+}
+
+.marker-third {
+  right: 20%;
+  bottom: 30%;
+  background: linear-gradient(135deg, #0072ce, #0047ab);
+}
+
+.map-location-dot {
+  position: absolute;
+  left: 47%;
+  top: 52%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 3px solid white;
+  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.16);
+  z-index: 2;
+}
+
+.map-info-card {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 226, 239, 0.9);
+  box-shadow: 0 12px 26px rgba(0, 30, 80, 0.12);
+  z-index: 4;
+}
+
+.map-info-card strong {
+  display: block;
+  color: var(--blue);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.map-info-card span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .dealer-actions {
@@ -1063,7 +1201,10 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 
-  .dealer-map {
-    min-height: 240px;
+  .dealer-map,
+  .professional-map {
+    height: 260px;
+    min-height: 260px;
+    max-height: 260px;
   }
 }

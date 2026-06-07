@@ -121,6 +121,16 @@
             </label>
 
             <label>
+              Antriebspräferenz
+              <select id="fuelPreference">
+                <option value="balanced" selected>Offen für alle Antriebe</option>
+                <option value="electric">Elektro bevorzugt</option>
+                <option value="hybrid">Hybrid bevorzugt</option>
+                <option value="combustion">Verbrenner bevorzugt</option>
+              </select>
+            </label>
+
+            <label>
               Entscheidungspriorität
               <select id="priority">
                 <option value="cost">Kostenoptimierung</option>
@@ -223,6 +233,11 @@
             </div>
 
             <div class="summary-card">
+              <span>Antriebspräferenz</span>
+              <strong id="summaryFuelPreference">–</strong>
+            </div>
+
+            <div class="summary-card">
               <span>Priorität</span>
               <strong id="summaryPriority">–</strong>
             </div>
@@ -260,8 +275,8 @@
               <p class="eyebrow">Schritt 3</p>
               <h2>Empfohlene Volkswagen-Flottenlösung</h2>
               <p id="analysisText">
-                Die KI analysiert Nutzungsprofil, Budget, Laufzeit, CO₂-Ziel, Ladefähigkeit
-                und Sonderwünsche. Generiere eine Empfehlung, um den Fahrzeugmix anzuzeigen.
+                Die KI analysiert Nutzungsprofil, Budget, Laufzeit, CO₂-Ziel, Ladefähigkeit,
+                Antriebspräferenz und Sonderwünsche. Generiere eine Empfehlung, um den Fahrzeugmix anzuzeigen.
               </p>
             </div>
 
@@ -303,6 +318,91 @@
           <section class="dealer-section">
             <div class="dealer-header">
               <div>
+                <p class="eyebrow">Zusätzliche Empfehlungen</p>
+                <h2>Passende Add-ons für die Flotte</h2>
+                <p>
+                  Basierend auf dem ermittelten Nutzungsprofil empfiehlt die KI ergänzende
+                  Services und Ausstattungen, um Betriebskosten, Verfügbarkeit und
+                  Fahrerzufriedenheit weiter zu verbessern.
+                </p>
+              </div>
+            </div>
+
+            <div class="vehicle-grid">
+
+              <label class="summary-card addon-card">
+                <input type="checkbox" class="addon-checkbox" />
+                <span>Wartung & Service</span>
+                <strong>Volkswagen Wartungsvertrag</strong>
+                <p>
+                  Planbare Servicekosten, reduzierte Ausfallzeiten und höhere
+                  Fahrzeugverfügbarkeit.
+                </p>
+              </label>
+
+              <label class="summary-card addon-card">
+                <input type="checkbox" class="addon-checkbox" />
+                <span>Versicherung</span>
+                <strong>Flottenversicherung</strong>
+                <p>
+                  Einheitliche Absicherung der gesamten Flotte inklusive
+                  Schadenmanagement.
+                </p>
+              </label>
+
+              <label class="summary-card addon-card">
+                <input type="checkbox" class="addon-checkbox" />
+                <span>Elektrifizierung</span>
+                <strong>Ladeinfrastruktur & Wallboxen</strong>
+                <p>
+                  Besonders relevant bei empfohlenen Elektrofahrzeugen und
+                  zukünftiger Flottenelektrifizierung.
+                </p>
+              </label>
+
+              <label class="summary-card addon-card">
+                <input type="checkbox" class="addon-checkbox" />
+                <span>Digitale Services</span>
+                <strong>Telematik & Flottenmanagement</strong>
+                <p>
+                  Transparenz über Fahrzeugnutzung, Wartungsstatus und
+                  Fahrzeugauslastung.
+                </p>
+              </label>
+
+              <label class="summary-card addon-card">
+                <input type="checkbox" class="addon-checkbox" />
+                <span>Nutzfahrzeuge</span>
+                <strong>Regalsysteme & Fahrzeugeinrichtung</strong>
+                <p>
+                  Für Handwerk, Service und Logistik zur Optimierung der
+                  Arbeitsabläufe.
+                </p>
+              </label>
+
+              <label class="summary-card addon-card">
+                <input type="checkbox" class="addon-checkbox" />
+                <span>Corporate Design</span>
+                <strong>Folierung & Fahrzeugbranding</strong>
+                <p>
+                  Umsetzung von Firmenlogos, Hilti-ähnlichen Schriftzügen oder
+                  individuellen Designvorgaben.
+                </p>
+              </label>
+
+            </div>
+            <div class="summary-note">
+              <h3>Ausgewählte Add-ons</h3>
+              <p>
+                Die ausgewählten Zusatzleistungen werden unverbindlich zusammen mit der
+                Flottenempfehlung an den gewählten Volkswagen-Partner übermittelt und im
+                Beratungsgespräch berücksichtigt.
+              </p>
+            </div>
+          </section>
+          <section class="dealer-section">
+            <div class="dealer-header">
+              <div>
                 <p class="eyebrow">Nächster Schritt</p>
                 <h2>Unverbindlich an Händler senden</h2>
                 <p>
@@ -340,13 +440,36 @@
                 </label>
               </div>
 
-              <div class="dealer-map">
-                <div class="map-pin main-pin">VW</div>
-                <div class="map-pin pin-2">VW</div>
-                <div class="map-pin pin-3">VW</div>
-                <div class="map-road road-1"></div>
-                <div class="map-road road-2"></div>
-                <div class="map-label">Kartenauswahl Händler in der Nähe</div>
+              <div class="dealer-map professional-map">
+                <div class="map-watermark">
+                  <img src="assets/vw-logo.png" alt="Volkswagen Logo" />
+                </div>
+
+                <div class="map-route route-1"></div>
+                <div class="map-route route-2"></div>
+                <div class="map-route route-3"></div>
+
+                <button class="dealer-marker marker-main" type="button">
+                  <img src="assets/vw-logo.png" alt="VW Händler" />
+                  <span>4 km</span>
+                </button>
+
+                <button class="dealer-marker marker-secondary" type="button">
+                  <img src="assets/vw-logo.png" alt="VW Händler" />
+                  <span>32 km</span>
+                </button>
+
+                <button class="dealer-marker marker-third" type="button">
+                  <img src="assets/vw-logo.png" alt="VW Händler" />
+                  <span>70 km</span>
+                </button>
+
+                <div class="map-location-dot"></div>
+
+                <div class="map-info-card">
+                  <strong>Händler in der Nähe</strong>
+                  <span>3 Volkswagen-Partner gefunden</span>
+                </div>
               </div>
             </div>
 

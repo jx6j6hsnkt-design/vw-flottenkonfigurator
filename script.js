@@ -40,7 +40,6 @@ document.querySelectorAll(".wizard-step").forEach(step => {
 
     if (stepNumber === 3 && latestVehicles.length > 0) {
       goToWizardStep(3);
-      return;
     }
   });
 });
@@ -63,8 +62,13 @@ function showSummary() {
   document.getElementById("summaryCo2Limit").innerText =
     getCo2LimitLabel(inputs.co2Limit);
 
-  document.getElementById("summaryAnnualKm").innerText =
-    `${inputs.annualKm.toLocaleString("de-DE")} km / Jahr`;
+  document.getElementById("summaryAnnualKm").innerHTML =
+    `${inputs.annualKm.toLocaleString("de-DE")} km / Jahr<br><small>≈ ${calculateDailyKm(inputs.annualKm)} km pro Einsatztag · ${getMileageIntensityLabel(inputs.annualKm)}</small>`;
+
+  const fuelPreferenceSummary = document.getElementById("summaryFuelPreference");
+  if (fuelPreferenceSummary) {
+    fuelPreferenceSummary.innerText = getFuelPreferenceLabel(inputs.fuelPreference);
+  }
 
   document.getElementById("summaryCharging").innerText =
     getChargingLabel(inputs.charging);
@@ -124,6 +128,9 @@ function getCustomerInputs() {
     annualKm: Number(document.getElementById("annualKm").value),
     charging: document.getElementById("charging").value,
     priority: document.getElementById("priority").value,
+    fuelPreference: document.getElementById("fuelPreference")
+      ? document.getElementById("fuelPreference").value
+      : "balanced",
     specialRequestsEnabled: specialEnabled,
     specialRequestType: specialEnabled
       ? document.getElementById("specialRequestType").value
@@ -178,6 +185,17 @@ function calculateMatch(vehicle, inputs) {
   if (inputs.co2Limit === "strict" && vehicle.drivetrain === "Verbrenner") score -= 15;
 
   if (inputs.co2Limit === "flexible" && vehicle.drivetrain === "Verbrenner") score += 8;
+
+  if (inputs.fuelPreference === "electric" && vehicle.drivetrain === "Elektro") score += 18;
+  if (inputs.fuelPreference === "electric" && vehicle.drivetrain === "Plug-in-Hybrid") score += 8;
+  if (inputs.fuelPreference === "electric" && vehicle.drivetrain === "Verbrenner") score -= 12;
+
+  if (inputs.fuelPreference === "combustion" && vehicle.drivetrain === "Verbrenner") score += 16;
+  if (inputs.fuelPreference === "combustion" && vehicle.drivetrain === "Plug-in-Hybrid") score += 6;
+  if (inputs.fuelPreference === "combustion" && vehicle.drivetrain === "Elektro") score -= 10;
+
+  if (inputs.fuelPreference === "hybrid" && vehicle.drivetrain === "Plug-in-Hybrid") score += 16;
+  if (inputs.fuelPreference === "hybrid" && vehicle.drivetrain === "Elektro") score += 4;
 
   if (inputs.annualKm > 30000 && vehicle.rangeKm && vehicle.rangeKm >= 450) score += 12;
   if (inputs.annualKm > 30000 && vehicle.drivetrain === "Plug-in-Hybrid") score += 6;
@@ -363,7 +381,7 @@ function openExplanationModal() {
 
   document.getElementById("explanationMainText").innerText =
     `Die höchste Bewertung erhält ${topVehicle.name}, weil das Modell am besten zu den gewählten Anforderungen passt. 
-Besonders relevant waren ${getPriorityLabel(latestInputs.priority).toLowerCase()}, das CO₂-Ziel "${getCo2LimitLabel(latestInputs.co2Limit)}" und die Ladeinfrastruktur "${getChargingLabel(latestInputs.charging)}". 
+Besonders relevant waren ${getPriorityLabel(latestInputs.priority)}, das CO₂-Ziel "${getCo2LimitLabel(latestInputs.co2Limit)}", die Ladeinfrastruktur "${getChargingLabel(latestInputs.charging)}" sowie die Antriebspräferenz "${getFuelPreferenceLabel(latestInputs.fuelPreference)}". Die Jahreskilometer entsprechen einer geschätzten täglichen Streckenbelastung von ca. ${calculateDailyKm(latestInputs.annualKm)} km pro Einsatztag. 
 ${latestInputs.specialRequestsEnabled ? `Zusätzlich wurden die angegebenen Sonderwünsche berücksichtigt: ${getSpecialRequestSummary(latestInputs)}.` : "Es wurden keine Sonderwünsche angegeben."}
 Die Empfehlung ist unverbindlich und dient als transparente Entscheidungsunterstützung für das anschließende Beratungsgespräch.`;
 
@@ -407,6 +425,10 @@ function resetConfiguration() {
   document.getElementById("charging").value = "partial";
   document.getElementById("priority").value = "cost";
 
+  if (document.getElementById("fuelPreference")) {
+    document.getElementById("fuelPreference").value = "balanced";
+  }
+
   document.getElementById("specialRequestsEnabled").checked = false;
   document.getElementById("specialRequestType").value = "none";
   document.getElementById("specialRequestText").value = "";
@@ -425,7 +447,7 @@ function resetConfiguration() {
   document.getElementById("fleetMix").innerText = "Noch keine Empfehlung generiert";
 
   document.getElementById("analysisText").innerText =
-    "Die KI analysiert Nutzungsprofil, Budget, Laufzeit, CO₂-Ziel, Ladefähigkeit und Sonderwünsche. Generiere eine Empfehlung, um den Fahrzeugmix anzuzeigen.";
+    "Die KI analysiert Nutzungsprofil, Budget, Laufzeit, CO₂-Ziel, Ladefähigkeit, Antriebspräferenz und Sonderwünsche. Generiere eine Empfehlung, um den Fahrzeugmix anzuzeigen.";
 
   document.getElementById("vehicleGrid").innerHTML = "";
 
@@ -456,10 +478,11 @@ function getRangeText(vehicle) {
 }
 
 function createAnalysisText(inputs, topVehicle) {
-  return `Die KI bewertet ${getUsageLabel(inputs.usage).toLowerCase()} mit Fokus auf ${getPriorityLabel(inputs.priority).toLowerCase()}. 
+  return `Die KI bewertet ${getUsageLabel(inputs.usage)} mit Fokus auf ${getPriorityLabel(inputs.priority)}. 
 ${getCo2LogicText(inputs.co2Limit)} ${getChargingLogicText(inputs.charging)}
+${getFuelPreferenceLogicText(inputs.fuelPreference)}
 ${inputs.specialRequestsEnabled ? `Die Sonderwünsche werden als Zusatzanforderung berücksichtigt.` : `Es wurden keine Sonderwünsche hinterlegt.`}
-Bei ${inputs.fleetSize} Fahrzeugen, ${inputs.annualKm.toLocaleString("de-DE")} Jahreskilometern und ${inputs.duration} Monaten Laufzeit wird ${topVehicle.name} aktuell als stärkste Einzeloption identifiziert.`;
+Bei ${inputs.fleetSize} Fahrzeugen, ${inputs.annualKm.toLocaleString("de-DE")} Jahreskilometern und ${inputs.duration} Monaten Laufzeit ergibt sich eine geschätzte tägliche Streckenbelastung von ca. ${calculateDailyKm(inputs.annualKm)} km pro Einsatztag. ${topVehicle.name} wird aktuell als stärkste Einzeloption identifiziert.`;
 }
 
 function createVehicleReason(vehicle) {
@@ -549,6 +572,39 @@ function getPriorityLabel(value) {
   };
 
   return labels[value] || value;
+}
+
+function getFuelPreferenceLabel(value) {
+  const labels = {
+    balanced: "Offen für alle Antriebe",
+    electric: "Elektro bevorzugt",
+    combustion: "Verbrenner bevorzugt",
+    hybrid: "Hybrid bevorzugt"
+  };
+
+  return labels[value] || labels.balanced;
+}
+
+function getFuelPreferenceLogicText(value) {
+  const texts = {
+    balanced: "Bei der Antriebsart besteht keine harte Präferenz, daher werden Elektro-, Hybrid- und Verbrennermodelle anhand des Gesamtfits bewertet.",
+    electric: "Da Elektrofahrzeuge bevorzugt werden, werden vollelektrische Modelle in der Empfehlung stärker gewichtet.",
+    combustion: "Da Verbrenner bevorzugt werden, werden klassische Nutzfahrzeug- und Kostenaspekte stärker berücksichtigt.",
+    hybrid: "Da Hybridfahrzeuge bevorzugt werden, werden flexible Plug-in-Hybrid-Lösungen stärker gewichtet."
+  };
+
+  return texts[value] || texts.balanced;
+}
+
+function calculateDailyKm(annualKm) {
+  return Math.round(Number(annualKm) / 220);
+}
+
+function getMileageIntensityLabel(annualKm) {
+  if (annualKm < 15000) return "niedrige Fahrleistung";
+  if (annualKm < 30000) return "mittlere Fahrleistung";
+  if (annualKm < 50000) return "hohe Fahrleistung";
+  return "sehr hohe Fahrleistung";
 }
 
 function getCo2LogicText(value) {
