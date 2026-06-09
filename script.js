@@ -49,6 +49,11 @@ function showSummary() {
 
   document.getElementById("summaryFleetSize").innerText =
     `${inputs.fleetSize} Fahrzeuge`;
+  document.getElementById("summaryAcquisitionType").innerText =
+    getAcquisitionTypeLabel(inputs.acquisitionType);
+
+  document.getElementById("summaryFleetStructure").innerText =
+    getFleetStructureLabel(inputs.fleetStructure);
 
   document.getElementById("summaryUsage").innerText =
     getUsageLabel(inputs.usage);
@@ -94,11 +99,11 @@ function generateRecommendation() {
     .sort((a, b) => b.match - a.match);
 
   const scores = calculateProfileScores(scoredVehicles, inputs);
-  const mix = createFleetMix(inputs.fleetSize, scoredVehicles);
+  const recommendation = createFleetRecommendation(inputs, scoredVehicles);
 
   latestVehicles = scoredVehicles;
   latestScores = scores;
-  latestMix = mix;
+  latestMix = recommendation;
 
   document.getElementById("costScore").innerText = `${scores.cost}%`;
   document.getElementById("usageScore").innerText = `${scores.usage}%`;
@@ -108,12 +113,26 @@ function generateRecommendation() {
   document.getElementById("analysisText").innerText =
     createAnalysisText(inputs, scoredVehicles[0]);
 
-  document.getElementById("fleetMix").innerText = mix.text;
-  document.getElementById("overallMatch").innerText = `${mix.match}%`;
+  document.getElementById("fleetMix").innerText = recommendation.text;
+  document.getElementById("overallMatch").innerText = `${recommendation.match}%`;
 
   renderVehicles(scoredVehicles);
 
   goToWizardStep(3);
+}
+function parseFormattedNumber(value) {
+  return Number(String(value).replace(/\./g, "").replace(/,/g, ""));
+}
+
+function formatAnnualKmInput(input) {
+  const numericValue = String(input.value).replace(/\D/g, "");
+
+  if (!numericValue) {
+    input.value = "";
+    return;
+  }
+
+  input.value = Number(numericValue).toLocaleString("de-DE");
 }
 
 function getCustomerInputs() {
@@ -121,11 +140,17 @@ function getCustomerInputs() {
 
   return {
     fleetSize: Number(document.getElementById("fleetSize").value),
+    acquisitionType: document.getElementById("acquisitionType")
+      ? document.getElementById("acquisitionType").value
+      : "leasing",
+    fleetStructure: document.getElementById("fleetStructure")
+      ? document.getElementById("fleetStructure").value
+      : "uniform",
     usage: document.getElementById("usage").value,
     duration: Number(document.getElementById("duration").value),
     budget: Number(document.getElementById("budget").value),
     co2Limit: document.getElementById("co2Limit").value,
-    annualKm: Number(document.getElementById("annualKm").value),
+    annualKm: parseFormattedNumber(document.getElementById("annualKm").value),
     charging: document.getElementById("charging").value,
     priority: document.getElementById("priority").value,
     fuelPreference: document.getElementById("fuelPreference")
@@ -139,6 +164,18 @@ function getCustomerInputs() {
       ? document.getElementById("specialRequestText").value.trim()
       : ""
   };
+}
+function createFleetRecommendation(inputs, vehicles) {
+  if (inputs.fleetStructure === "uniform") {
+    const bestVehicle = vehicles[0];
+
+    return {
+      text: `${inputs.fleetSize}× ${bestVehicle.name}`,
+      match: bestVehicle.match
+    };
+  }
+
+  return createFleetMix(inputs.fleetSize, vehicles);
 }
 
 function toggleSpecialRequests() {
@@ -417,11 +454,19 @@ function closeDealerRequestModal() {
 
 function resetConfiguration() {
   document.getElementById("fleetSize").value = 12;
+  if (document.getElementById("acquisitionType")) {
+    document.getElementById("acquisitionType").value = "leasing";
+  }
+
+  if (document.getElementById("fleetStructure")) {
+    document.getElementById("fleetStructure").value = "uniform";
+  }
+
   document.getElementById("usage").value = "mixed";
   document.getElementById("duration").value = "36";
   document.getElementById("budget").value = 650;
   document.getElementById("co2Limit").value = "balanced";
-  document.getElementById("annualKm").value = 25000;
+  document.getElementById("annualKm").value = "25.000";
   document.getElementById("charging").value = "partial";
   document.getElementById("priority").value = "cost";
 
@@ -447,7 +492,7 @@ function resetConfiguration() {
   document.getElementById("fleetMix").innerText = "Noch keine Empfehlung generiert";
 
   document.getElementById("analysisText").innerText =
-    "Die KI analysiert Nutzungsprofil, Budget, Laufzeit, CO₂-Ziel, Ladefähigkeit, Antriebspräferenz und Sonderwünsche. Generiere eine Empfehlung, um den Fahrzeugmix anzuzeigen.";
+    "Die KI analysiert Beschaffungsform, Nutzungsprofil, Kostenbudget, Laufzeit, CO₂-Ziel, Ladefähigkeit, Antriebspräferenz, Sonderwünsche und gewünschte Flottenstruktur. Generiere eine Empfehlung, um die passende Flottenlösung anzuzeigen.";
 
   document.getElementById("vehicleGrid").innerHTML = "";
 
@@ -478,9 +523,19 @@ function getRangeText(vehicle) {
 }
 
 function createAnalysisText(inputs, topVehicle) {
-  return `Die KI bewertet ${getUsageLabel(inputs.usage)} mit Fokus auf ${getPriorityLabel(inputs.priority)}. 
+  const structureText = inputs.fleetStructure === "uniform"
+    ? "Da eine einheitliche Flotte bevorzugt wird, empfiehlt die KI trotz weiterer Alternativen eine homogene Lösung auf Basis des höchsten Gesamtmatches."
+    : "Da der Kunde offen für einen Fahrzeugmix ist, verteilt die KI die Empfehlung auf mehrere passende Modelle, um unterschiedliche Nutzungsanforderungen innerhalb der Flotte abzudecken.";
+
+  const acquisitionText = inputs.acquisitionType === "purchase"
+    ? "Als Beschaffungsform wurde Kauf ausgewählt. Die monatlichen Kosten werden in diesem Mockup weiterhin als kalkulatorischer Vergleichswert genutzt, um Alternativen vergleichbar zu halten."
+    : "Als Beschaffungsform wurde Leasing ausgewählt. Laufzeit, Jahreskilometer und monatliches Budget fließen deshalb direkt in die Bewertung ein.";
+
+  return `Die KI bewertet ${getUsageLabel(inputs.usage)} mit Fokus auf ${getPriorityLabel(inputs.priority)}.
+${acquisitionText}
 ${getCo2LogicText(inputs.co2Limit)} ${getChargingLogicText(inputs.charging)}
 ${getFuelPreferenceLogicText(inputs.fuelPreference)}
+${structureText}
 ${inputs.specialRequestsEnabled ? `Die Sonderwünsche werden als Zusatzanforderung berücksichtigt.` : `Es wurden keine Sonderwünsche hinterlegt.`}
 Bei ${inputs.fleetSize} Fahrzeugen, ${inputs.annualKm.toLocaleString("de-DE")} Jahreskilometern und ${inputs.duration} Monaten Laufzeit ergibt sich eine geschätzte tägliche Streckenbelastung von ca. ${calculateDailyKm(inputs.annualKm)} km pro Einsatztag. ${topVehicle.name} wird aktuell als stärkste Einzeloption identifiziert.`;
 }
@@ -643,3 +698,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+function getAcquisitionTypeLabel(value) {
+  const labels = {
+    leasing: "Leasing",
+    purchase: "Kauf"
+  };
+
+  return labels[value] || labels.leasing;
+}
+
+function getFleetStructureLabel(value) {
+  const labels = {
+    uniform: "Einheitliche Flotte bevorzugt",
+    mix: "Offen für Fahrzeugmix"
+  };
+
+  return labels[value] || labels.uniform;
+}

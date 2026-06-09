@@ -60,7 +60,8 @@
             <p class="eyebrow">Schritt 1</p>
             <h2>Flottenbedarf erfassen</h2>
             <p>
-              Erfasse die Anforderungen des Flottenkunden. Diese Eingaben bilden die Grundlage
+              Erfasse die Anforderungen des Flottenkunden. Standardmäßig wird ein Leasingfall betrachtet,
+              alternativ kann ein Kauf-Szenario ausgewählt werden. Die Eingaben bilden die Grundlage
               für die KI-basierte Fahrzeugempfehlung und eine unverbindliche Händleranfrage.
             </p>
           </div>
@@ -70,6 +71,22 @@
             <label>
               Fahrzeuganzahl
               <input id="fleetSize" type="number" value="12" min="1" />
+            </label>
+
+            <label>
+              Beschaffungsform
+              <select id="acquisitionType">
+                <option value="leasing" selected>Leasing</option>
+                <option value="purchase">Kauf</option>
+              </select>
+            </label>
+
+            <label>
+              Flottenstruktur
+              <select id="fleetStructure">
+                <option value="uniform" selected>Einheitliche Flotte bevorzugt</option>
+                <option value="mix">Offen für Fahrzeugmix</option>
+              </select>
             </label>
 
             <label>
@@ -83,6 +100,11 @@
             </label>
 
             <label>
+              Jahreskilometer
+              <input id="annualKm" type="text" value="25.000" inputmode="numeric" oninput="formatAnnualKmInput(this)" />
+            </label>
+
+            <label>
               Nutzungsdauer
               <select id="duration">
                 <option value="24">24 Monate</option>
@@ -93,8 +115,11 @@
             </label>
 
             <label>
-              Budget pro Fahrzeug / Monat
-              <input id="budget" type="number" value="650" min="0" />
+              Kostenbudget pro Fahrzeug / Monat
+              <div class="input-with-unit">
+                <input id="budget" type="number" value="650" min="0" />
+                <span>€</span>
+              </div>
             </label>
 
             <label>
@@ -104,11 +129,6 @@
                 <option value="balanced" selected>Ausgewogen</option>
                 <option value="flexible">Flexibel</option>
               </select>
-            </label>
-
-            <label>
-              Jahreskilometer
-              <input id="annualKm" type="number" value="25000" min="0" />
             </label>
 
             <label>
@@ -172,7 +192,7 @@
                 <textarea
                   id="specialRequestText"
                   rows="4"
-                  placeholder="Beispiel: Hilti-Schriftzug auf den Fahrzeugen, rote Akzentfolierung, Regalsystem im Laderaum..."
+                  placeholder="Beispiel: Firmenlogo auf den Fahrzeugen, individuelle Folierung, spezielle Fahrzeugeinrichtung oder weitere Anforderungen..."
                 ></textarea>
               </label>
             </div>
@@ -203,6 +223,16 @@
             </div>
 
             <div class="summary-card">
+              <span>Beschaffungsform</span>
+              <strong id="summaryAcquisitionType">–</strong>
+            </div>
+
+            <div class="summary-card">
+              <span>Flottenstruktur</span>
+              <strong id="summaryFleetStructure">–</strong>
+            </div>
+
+            <div class="summary-card">
               <span>Streckenprofil</span>
               <strong id="summaryUsage">–</strong>
             </div>
@@ -213,7 +243,7 @@
             </div>
 
             <div class="summary-card">
-              <span>Budget</span>
+              <span>Kostenbudget</span>
               <strong id="summaryBudget">–</strong>
             </div>
 
@@ -252,8 +282,9 @@
             <h3>KI-Verarbeitung</h3>
             <p>
               Die KI vergleicht die Eingaben mit den hinterlegten Volkswagen-Fahrzeugdaten
-              und gewichtet die Empfehlung nach Nutzung, Kosten, CO₂-Ziel, Ladefähigkeit,
-              Komfort-/Nutzwertanforderungen und Sonderwünschen.
+              und gewichtet die Empfehlung nach Beschaffungsform, Nutzung, Kosten,
+              CO₂-Ziel, Ladefähigkeit, Komfort-/Nutzwertanforderungen,
+              Sonderwünschen und gewünschter Flottenstruktur.
             </p>
           </div>
 
@@ -275,8 +306,10 @@
               <p class="eyebrow">Schritt 3</p>
               <h2>Empfohlene Volkswagen-Flottenlösung</h2>
               <p id="analysisText">
-                Die KI analysiert Nutzungsprofil, Budget, Laufzeit, CO₂-Ziel, Ladefähigkeit,
-                Antriebspräferenz und Sonderwünsche. Generiere eine Empfehlung, um den Fahrzeugmix anzuzeigen.
+                Die KI analysiert Beschaffungsform, Nutzungsprofil, Kostenbudget,
+                Laufzeit, CO₂-Ziel, Ladefähigkeit, Antriebspräferenz,
+                Sonderwünsche und gewünschte Flottenstruktur. Generiere eine Empfehlung,
+                um die passende Flottenlösung anzuzeigen.
               </p>
             </div>
 
@@ -309,7 +342,7 @@
           </div>
 
           <div class="fleet-mix-card">
-            <span>Empfohlener Fahrzeugmix</span>
+            <span>Empfohlene Flottenlösung</span>
             <strong id="fleetMix">Noch keine Empfehlung generiert</strong>
           </div>
 
